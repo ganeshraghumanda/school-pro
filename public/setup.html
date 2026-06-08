@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Firebase User Setup — Anti Gravity Academy</title>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #F1F5F9; padding: 40px; }
+    .container { max-width: 600px; margin: 0 auto; background: white; padding: 32px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h1 { font-size: 22px; color: #1E293B; margin-bottom: 8px; }
+    p { color: #64748B; font-size: 14px; margin-bottom: 24px; }
+    .user-card { padding: 12px 16px; background: #F8FAFC; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .user-info { font-size: 14px; }
+    .user-email { font-weight: 600; color: #1E293B; }
+    .user-pass { color: #64748B; font-size: 12px; }
+    .status { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+    .status.pending { background: #FEF3C7; color: #D97706; }
+    .status.success { background: #DCFCE7; color: #16A34A; }
+    .status.error { background: #FEE2E2; color: #DC2626; }
+    button { padding: 12px 32px; background: #1E40AF; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 20px; }
+    button:hover { background: #3B82F6; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #log { margin-top: 20px; padding: 16px; background: #0F172A; color: #22C55E; border-radius: 8px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔧 Firebase Auth User Setup</h1>
+    <p>Click the button below to create login accounts for your school app. This only needs to run once.</p>
+
+    <div class="user-card">
+      <div class="user-info">
+        <div class="user-email">principal@antigravity.edu</div>
+        <div class="user-pass">Password: Admin@123 — Role: Principal</div>
+      </div>
+      <span class="status pending" id="status-principal">Pending</span>
+    </div>
+
+    <div class="user-card">
+      <div class="user-info">
+        <div class="user-email">teacher1@antigravity.edu</div>
+        <div class="user-pass">Password: Teacher@123 — Role: Teacher</div>
+      </div>
+      <span class="status pending" id="status-teacher1">Pending</span>
+    </div>
+
+    <div class="user-card">
+      <div class="user-info">
+        <div class="user-email">teacher2@antigravity.edu</div>
+        <div class="user-pass">Password: Teacher@123 — Role: Teacher</div>
+      </div>
+      <span class="status pending" id="status-teacher2">Pending</span>
+    </div>
+
+    <button id="setupBtn" onclick="setupUsers()">🚀 Create All Users</button>
+    <div id="log"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js';
+    import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQT3IStkHcD85VAVKSBMZdLbeUij3YF9Y",
+      authDomain: "school-project-5a466.firebaseapp.com",
+      projectId: "school-project-5a466",
+      storageBucket: "school-project-5a466.firebasestorage.app",
+      messagingSenderId: "766087015538",
+      appId: "1:766087015538:web:5a50e1d1da0db0fee666eb",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const users = [
+      { id: 'principal', email: 'principal@antigravity.edu', password: 'Admin@123', displayName: 'Dr. Rajesh Verma' },
+      { id: 'teacher1', email: 'teacher1@antigravity.edu', password: 'Teacher@123', displayName: 'Mrs. Priya Sharma' },
+      { id: 'teacher2', email: 'teacher2@antigravity.edu', password: 'Teacher@123', displayName: 'Mr. Arjun Mehta' },
+    ];
+
+    function log(msg) {
+      const el = document.getElementById('log');
+      el.style.display = 'block';
+      el.textContent += msg + '\n';
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function setStatus(id, status, type) {
+      const el = document.getElementById('status-' + id);
+      el.textContent = status;
+      el.className = 'status ' + type;
+    }
+
+    window.setupUsers = async function() {
+      const btn = document.getElementById('setupBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Creating...';
+
+      for (const user of users) {
+        try {
+          log(`Creating ${user.email}...`);
+          const cred = await createUserWithEmailAndPassword(auth, user.email, user.password);
+          await updateProfile(cred.user, { displayName: user.displayName });
+          setStatus(user.id, '✓ Created', 'success');
+          log(`✓ ${user.email} created successfully (UID: ${cred.user.uid})`);
+        } catch (error) {
+          if (error.code === 'auth/email-already-in-use') {
+            setStatus(user.id, '✓ Exists', 'success');
+            log(`✓ ${user.email} already exists — OK`);
+          } else {
+            setStatus(user.id, '✗ Error', 'error');
+            log(`✗ ${user.email} failed: ${error.message}`);
+          }
+        }
+      }
+
+      log('\n✅ Setup complete! You can now close this page and use the app.');
+      log('Login at: http://localhost:5174/');
+      btn.textContent = '✅ Done!';
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "ag-school-functions",
+  "version": "1.0.0",
+  "description": "Firebase Cloud Functions for Anti Gravity School Management System",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions"
+  },
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.3.0",
+    "googleapis": "^148.0.0",
+    "cors": "^2.8.5"
+  }
+}

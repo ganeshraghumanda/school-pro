@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://antigravityacademy.netlify.app/sitemap.xml

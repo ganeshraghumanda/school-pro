@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users collection — session data and FCM tokens
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // School data cache — read by authenticated users based on role
+    match /cache/{document=**} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only Cloud Functions can write to cache
+    }
+
+    // Notifications — each user can read their own notifications
+    match /notifications/{userId}/{notification} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false; // Only Cloud Functions can write notifications
+    }
+
+    // Complaints — parents can create, admins can read/update
+    match /complaints/{complaintId} {
+      allow create: if request.auth != null;
+      allow read: if request.auth != null;
+      allow update: if request.auth != null;
+    }
+
+    // Communications log
+    match /communications/{messageId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only Cloud Functions
+    }
+  }
+}
